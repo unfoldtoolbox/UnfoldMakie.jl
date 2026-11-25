@@ -143,11 +143,14 @@ function plot_combined_uncerts(
     hop_rng = nothing,
     triple_topo_size = nothing,
     triple_colorbar_gap = nothing,
+    style_overrides = (;),
 )
     return_hop && !include_hop && error("`return_hop = true` requires `include_hop = true`.")
 
     f = Figure(backgroundcolor = BG, size = figure_size, figure_padding = figure_padding)
-    style = _combined_uncerts_layout_style(layout_mode)
+    # `style_overrides` replaces single entries of the layout style (e.g. font
+    # sizes for a print version) without adding a new layout mode.
+    style = merge(_combined_uncerts_layout_style(layout_mode), style_overrides)
     triple_topo_rowgap = style.triple_topo_rowgap
     triple_topo_colgap = style.triple_topo_colgap
 
@@ -193,6 +196,7 @@ function plot_combined_uncerts(
         colorbar_ticklabelsize = style.adjacent_colorbar_ticklabelsize,
         colorbar_width = style.adjacent_colorbar_width,
         axis_labelsize = style.adjacent_axis_labelsize,
+        uncert_tick_digits = get(style, :adjacent_uncert_tick_digits, nothing),
     )
     plot_bivariate_corner!(
         gb,
@@ -242,6 +246,7 @@ function plot_combined_uncerts(
         legend_titlesize = style.markers_legend_titlesize,
         legend_margin = style.markers_legend_margin,
         legend_colgap = style.markers_legend_colgap,
+        legend_digits = get(style, :markers_legend_digits, 2),
         row_gap = style.markers_row_gap,
     )
     plot_triple_CI!(
@@ -259,6 +264,7 @@ function plot_combined_uncerts(
         topo_rowgap = triple_topo_rowgap,
         topo_colgap = triple_topo_colgap,
         topo_size = triple_topo_size,
+        axis_labelsize = get(style, :triple_axis_labelsize, 20),
     )
 
     hop_obs = hop_boot_means = nothing
@@ -294,13 +300,28 @@ function plot_combined_uncerts(
         push!(lays, gh)
     end
 
-    for (lab, lay) in zip(labs, lays)
+    # `panel_label_padding` is one padding for all labels, or a vector with one
+    # per panel (A, B, ...), e.g. to lift one row's labels more than another's.
+    label_paddings = style.panel_label_padding isa AbstractVector ?
+        style.panel_label_padding : fill(style.panel_label_padding, length(labs))
+
+    for (lab, lay, label_padding) in zip(labs, lays, label_paddings)
+        # Default: the label sits in the panel's own top-left cell, whose height
+        # depends on the panel's content. With `panel_label_row_aligned = true`
+        # it sits at the top of the panel's slot in the parent layout instead,
+        # so all labels of one row share a baseline.
+        target = if get(style, :panel_label_row_aligned, false)
+            gc = Makie.GridLayoutBase.gridcontent(lay)
+            gc.parent[gc.span.rows, gc.span.cols, Top()]
+        else
+            lay[1, 1, TopLeft()]
+        end
         Label(
-            lay[1, 1, TopLeft()],
+            target,
             lab;
             fontsize = panel_label_fontsize,
             font = :bold,
-            padding = style.panel_label_padding,
+            padding = label_padding,
             halign = :left,
             tellwidth = false,
             tellheight = false,

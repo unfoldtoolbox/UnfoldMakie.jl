@@ -88,6 +88,7 @@ function plot_adjacent!(
     colorbar_ticklabelsize = 18,
     colorbar_width = 180,
     axis_labelsize = 24,
+    uncert_tick_digits = nothing,  # e.g. 1: SE colour-bar ticks with one decimal
 )
     gl = f isa GridLayout ? f : f isa Figure ? (f[1, 1] = GridLayout()) : (f[] = GridLayout())
     estimate_lims = _shared_scalar_topoplot_range(vec_estimate; colorrange_mode = colorrange_mode)
@@ -147,6 +148,15 @@ function plot_adjacent!(
             vertical = false,
             position = :bottom,
             width = colorbar_width,
+            # Default: the package's ticks. With `uncert_tick_digits`, five evenly
+            # spaced ticks over the SE range, labelled with that many decimals.
+            (uncert_tick_digits === nothing ? (;) : (;
+                ticks = let (lo, hi) = extrema(vec_uncert), d = 1e-6 * (hi - lo)
+                    # End ticks nudged just inside the bar so neither is dropped.
+                    p = collect(LinRange(lo + d, hi - d, 5))
+                    (p, [@sprintf("%.*f", uncert_tick_digits, v) for v in p])
+                end,
+            ))...,
         ),
     )
 
@@ -739,6 +749,7 @@ function plot_uncert_markers!(
     legend_titlesize = 20,
     legend_margin = (24, 10, 0, 0),
     legend_colgap = 5,
+    legend_digits = 2,  # decimals of the marker-size legend labels
     row_gap = -10,
     topo_size = nothing,
 )
@@ -788,7 +799,8 @@ function plot_uncert_markers!(
     )
 
     markersizes = round.(Int, range(extrema(uncert_scaled)...; length = 5))
-    markerlabels = round.(range(extrema(vec_uncert)...; length = 5); digits = 2)
+    markerlabels = [@sprintf("%.*f", legend_digits, v)
+                    for v in range(extrema(vec_uncert)...; length = 5)]
 
     group_size = [
         MarkerElement(
@@ -878,6 +890,7 @@ function plot_triple_CI!(
     topo_rowgap = -50,
     topo_colgap = -90,
     topo_size = 230,
+    axis_labelsize = 20,
 )
     gl = f isa GridLayout ? f : f isa Figure ? (f[1, 1] = GridLayout()) : (f[] = GridLayout())
     topo_axis_cfg = isnothing(topo_size) ?
@@ -931,7 +944,7 @@ function plot_triple_CI!(
         pB,
         vec_estimate .- vec_uncert;
         topo_args...,
-        axis = (; backgroundcolor=BG, xlabelsize=20, xlabel="Mean - $uncert_label"),
+        axis = (; backgroundcolor=BG, xlabelsize=axis_labelsize, xlabel="Mean - $uncert_label"),
         topo_axis = topo_axis_cfg,
         visual = visual,
         layout = (; use_colorbar=false),
@@ -942,7 +955,7 @@ function plot_triple_CI!(
         vec_estimate .+ vec_uncert;
         topo_args...,
         topo_axis = topo_axis_cfg,
-        axis = (; backgroundcolor=BG, xlabelsize=20, xlabel="Mean + $uncert_label"),
+        axis = (; backgroundcolor=BG, xlabelsize=axis_labelsize, xlabel="Mean + $uncert_label"),
         visual = visual,
         layout = (; use_colorbar=false),
     )
