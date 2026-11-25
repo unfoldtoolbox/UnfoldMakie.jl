@@ -18,6 +18,8 @@ git-filter-repo
 # Uncertainty study: generated outputs (tracked: working/ code, data/ inputs,
 # pdf_reports/ debug reports, figures/)
 /uncertainty_project/stimuli/
+# Lato TTFs, downloaded on first use by working/plot_helpers/lato_fonts.jl
+/uncertainty_project/fonts/
 /stimuli/
 
 # Experiment scratch and archive (local only)
