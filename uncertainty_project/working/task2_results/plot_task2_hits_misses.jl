@@ -32,9 +32,12 @@ const T2_FIG_DIR = joinpath(T2_ROOT, "figures", "study_results")
 const T2_SVG = joinpath(T2_ROOT, "target stimuli", "task2_region_grid64_montage28.svg")
 
 const T2_PATTERNS = ["MMN", "N170", "P3"]
+# Display order of the analysis site (audit V1, `vistype_order` in
+# scripts/analysis_setup.R): Basic topoplot first, then the order of the paper's
+# Figure 1. Columns run left to right and bar rows top to bottom in this order.
 const T2_VISTYPES = [
-    "adjacent", "animation", "bivariate_corner", "bivariate_range",
-    "triple_CI", "uncert_markers", "basic",
+    "basic", "adjacent", "bivariate_corner", "bivariate_range",
+    "uncert_markers", "triple_CI", "animation",
 ]
 const T2_VISTYPE_LABELS = Dict(
     "all" => "All visualizations",
