@@ -231,6 +231,12 @@ t2_vec(df, col) = (v = zeros(Float64, 64); v[df.region_number] .= Float64.(df[!,
 # "Most correct" / "most missed" panel markers (one of each per row)
 # ---------------------------------------------------------------------------
 
+# Off (audit V3): with 7-26 responses per panel the "winners" were mostly noise,
+# and rows tied at 0% hits still got a "most correct" and a "most missed" frame.
+# Hit rates and n stay in each panel's subtitle. Set to true to draw the frames
+# (and their legend block) again.
+const T2_SHOW_MARKS = false
+
 const T2_MARKS = Dict(
     :best => (stroke = T2_HIT, tint = RGBAf(0.922, 0.408, 0.204, 0.10), text = "most correct"),
     :worst => (stroke = T2_MISS, tint = RGBAf(0.239, 0.235, 0.227, 0.10), text = "most missed"),
@@ -249,6 +255,7 @@ when every panel in the row is identical.
 function t2_row_marks(keys, hit_rate, mean_score)
     rank = collect(zip(hit_rate, round.(mean_score; digits = 6)))
     marks = Dict{eltype(keys),Symbol}()
+    T2_SHOW_MARKS || return marks
     allequal(rank) && return marks
     hi, lo = maximum(rank), minimum(rank)
     for (k, r) in zip(keys, rank)
@@ -347,7 +354,7 @@ function t2_legend!(slot, geo; panel, truth_title, colorrange, classes = (:hit, 
             [T2_LEGEND_REGIONS[r][3] for r in regions])
     end
 
-    if panels
+    if panels && T2_SHOW_MARKS
         b = block!("Panels")
         legend!(b, Any[PolyElement(color = T2_MARKS[k].tint, strokecolor = T2_MARKS[k].stroke, strokewidth = 2.2)
                        for k in (:best, :worst)],
