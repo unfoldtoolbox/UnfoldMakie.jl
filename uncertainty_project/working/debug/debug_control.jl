@@ -182,6 +182,11 @@ combined_hop_gif_path = combined_case_hop_gif(
 # second shows the 11 / 13 / 21 / 22 / 23 scalar logic layout, and the third
 # repeats that logic with region panels instead of electrode topoplots.
 include("illustrations/illustrate_error_effect.jl")
+# Without arguments, the case is picked automatically: among the 30 balanced cases
+# where the max-|signal| and max-SNR electrodes differ, the one with the largest
+# SNR(max-SNR electrode) / SNR(max-signal electrode). Currently N170_8 ->
+# N170_8_signal_se_snr_shift.png.
+error_effect_auto = illustrate_error_effect()
 error_effect = illustrate_error_effect(
     task = "P3",
     subject = 20,

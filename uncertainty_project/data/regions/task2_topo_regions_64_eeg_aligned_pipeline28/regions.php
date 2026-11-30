@@ -1,8 +1,7 @@
 <?php
 
 function topo_polygons_64() {
-    return <<<'SVG'
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
   <polygon points="133.824,40.405 166.176,40.405 170.238,13.842 160.752,12.653 146.413,12.295 132.110,13.367 129.753,13.783" data-region="R01" fill="white" stroke="black" stroke-width="0.90" />
   <polygon points="214.431,27.551 202.564,22.196 188.967,17.628 174.984,14.436 170.238,13.842 166.176,40.405 169.564,44.238 207.913,40.084" data-region="R02" fill="white" stroke="black" stroke-width="0.90" />
   <polygon points="104.178,19.743 90.826,24.983 85.621,27.651 92.087,40.084 130.436,44.238 133.824,40.405 129.753,13.783 117.985,15.858" data-region="R03" fill="white" stroke="black" stroke-width="0.90" />
@@ -67,6 +66,5 @@ function topo_polygons_64() {
   <polygon points="133.475,272.484 130.508,268.175 93.391,270.447 86.795,285.203 90.826,287.270 104.178,292.510 117.985,296.395 129.222,298.376" data-region="R62" fill="white" stroke="black" stroke-width="0.90" />
   <polygon points="213.224,285.246 206.609,270.447 169.492,268.175 166.525,272.484 170.772,298.344 174.984,297.816 188.967,294.624 202.564,290.056" data-region="R63" fill="white" stroke="black" stroke-width="0.90" />
   <polygon points="146.413,299.957 160.752,299.600 170.772,298.344 166.525,272.484 133.475,272.484 129.222,298.376 132.110,298.885" data-region="R64" fill="white" stroke="black" stroke-width="0.90" />
-</svg>
-SVG;
+</svg>';
 }

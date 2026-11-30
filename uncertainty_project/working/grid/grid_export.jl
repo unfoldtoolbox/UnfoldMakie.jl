@@ -46,3 +46,13 @@ end
 function php_svg_function_text(layout::RegionLayout64, cfg::RegionGrid64Config)
     return php_svg_function_text(socsi_svg_text(layout, cfg), cfg.php_function_name)
 end
+
+# `const <region_const_name> = [(label, points), ...]`, the format of data/regions/*/regions.jl.
+function julia_regions_text(layout::RegionLayout64, cfg::RegionGrid64Config)
+    lines = ["const $(cfg.region_const_name) = ["]
+    for region in layout.regions
+        push!(lines, "    (label = \"$(region.label)\", points = \"$(region.points)\"),")
+    end
+    push!(lines, "]")
+    return join(lines, "\n")
+end
