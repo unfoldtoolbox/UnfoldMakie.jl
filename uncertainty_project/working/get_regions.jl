@@ -1,3 +1,8 @@
+# WARNING (2026-11-30): the MMN SE is now sqrt(se1^2 + se2^2) (see stimuli_data.jl).
+# The MMN region scores printed here therefore differ from the ones uploaded to
+# the SoSci survey, which used se1 - se2. Do not use them to analyse the current
+# survey; use the scores stored in the survey instead.
+
 # Packages used by the included scoring code (Figure/Axis/Point2f, eeg_topoplot!),
 # so the script also runs in a fresh Julia session.
 using CairoMakie, UnfoldMakie, TopoPlots

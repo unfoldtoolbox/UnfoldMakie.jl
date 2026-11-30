@@ -1,3 +1,7 @@
+# Run from the repo root (output paths are repo-root-relative):
+#   julia --project=uncertainty_project uncertainty_project/working/debug/debug_control.jl
+using CairoMakie, UnfoldMakie, TopoPlots
+
 include("../stimuli_data.jl")
 Base.include(
     UnfoldMakie,
