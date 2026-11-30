@@ -17,16 +17,11 @@ fig_64 = let
     pipeline_case_figure(grid64.layouts.final, grid64.config)
 end
 
-# 2. The same pipeline idea, but using the saved EEG-aligned 64-region grid
-# instead of the default synthetic one.
-# Historical: reads the archived grid in experiments/figures_historical/region_grids.
-fig_64_eeg_aligned = saved_eeg_aligned_pipeline_figure()
-
-# 3. Run the whole saved N=64 -> montage28 -> SoSci export cookbook in one call.
+# 2. Run the whole saved N=64 -> montage28 -> SoSci export cookbook in one call.
 # Uses the survey grid in uncertainty_project/data/regions/task2_topo_regions_64_eeg_aligned_pipeline28.
 count_search_64 = count_search_montage28_bundle(64)
 
-# 4. Keep the most useful outputs under explicit variable names for quick REPL
+# 3. Keep the most useful outputs under explicit variable names for quick REPL
 # inspection and for copy/paste into other debug snippets.
 # Base objects for this saved N=64 run:
 # - `layout_64_count_search` = the loaded region polygons on their saved head domain

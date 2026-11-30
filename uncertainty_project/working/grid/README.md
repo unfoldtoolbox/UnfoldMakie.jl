@@ -43,7 +43,7 @@ only the pieces needed by `control_grids.jl`.
 - `grid_saved_layouts.jl`
   Saved-layout loaders. It contains:
   - rebuilding `RegionLayout64` from exported `regions.jl` files
-  - helpers for the saved EEG-aligned grid
+  - the survey grid loader (`load_survey_grid_layout`)
   - helpers for saved count-search runs
 
 - `grid_partition.jl`
@@ -84,9 +84,6 @@ The control file is meant to be read from top to bottom.
 
 - `fig_64`
   Pipeline figure for the default 64-region grid.
-
-- `fig_64_eeg_aligned`
-  Pipeline figure for the saved EEG-aligned 64-region grid.
 
 - `fig_64_count_search_outline`
   Clean outline preview of the saved N=64 count-search result.
@@ -129,10 +126,12 @@ Rule of thumb:
   `count_search_montage28_bundle(64)` (SoSci polygons) and `get_regions.jl`
   (region scores) read it. It is geometrically identical to the count-search
   N=64 run. Previews: `uncertainty_project/figures/region_grids/`.
-- **Historical grids (local only, ignored):**
-  `experiments/figures_historical/region_grids/`: the default synthetic
-  64 grid, the first EEG-aligned 64 grid, and the count-search runs N48–N64.
-  `saved_eeg_aligned_*` and `load_saved_count_search_*` still read from there.
+- **Historical grids (no longer available):** the local, git-ignored folder
+  `experiments/figures_historical/region_grids/` held the default synthetic 64 grid,
+  the first EEG-aligned 64 grid, and the count-search runs N48–N64; it no longer
+  exists. `load_saved_count_search_*(64)` now reads the survey grid (same geometry);
+  other counts stop with an error. The old ring-based grid saves to
+  `uncertainty_project/data/regions/task2_topo_regions_64/` when saved.
 
 ## Important Geometry Parameters
 

@@ -71,53 +71,16 @@ function load_survey_grid_layout(cfg = saved_count_search_run_config(64))
     )
 end
 
-# Return the default config used for the saved EEG-aligned 64-region export (historical).
-function saved_eeg_aligned_config()
-    RegionGrid64Config(
-        output_dir = joinpath(dirname(dirname(dirname(@__DIR__))), "experiments", "figures_historical", "region_grids", "task2_topo_regions_64_eeg_aligned"),
-        basename = "task2_topo_regions_64_eeg_aligned",
-        region_const_name = "TOPO_REGIONS_64_EEG_ALIGNED",
+# Export settings of the count-search N=64 run, which is the survey grid (same geometry).
+# Its files are in data/regions/ next to SURVEY_GRID_REGIONS_FILE. The other region counts
+# of that search were in experiments/figures_historical/, which no longer exists.
+function saved_count_search_run_config(region_count::Int)
+    region_count == 64 || error(
+        "Only the 64-region survey grid is kept (uncertainty_project/data/regions); " *
+        "the count-search runs for other region counts are no longer available.",
     )
-end
-
-# Load the saved EEG-aligned region export without rebuilding the optimizer.
-function load_saved_eeg_aligned_regions()
-    filepath = joinpath(saved_eeg_aligned_config().output_dir, "regions.jl")
-    scratch = Module(gensym(:SavedEEGAlignedRegions))
-    Core.eval(scratch, Meta.parse(read(filepath, String)))
-    Core.eval(scratch, :TOPO_REGIONS_64_EEG_ALIGNED)
-end
-
-# Rebuild a lightweight layout from the saved EEG-aligned region export.
-function load_saved_eeg_aligned_layout()
-    cfg = saved_eeg_aligned_config()
-    layout_from_saved_regions(
-        load_saved_eeg_aligned_regions(),
-        cfg;
-        name = :eeg_aligned_loaded,
-        title = "Loaded EEG-aligned region grid",
-    )
-end
-
-# Render the pipeline figure from the saved EEG-aligned 64-region export.
-function saved_eeg_aligned_pipeline_figure()
-    cfg = saved_eeg_aligned_config()
-    pipeline_case_figure(load_saved_eeg_aligned_layout(), cfg)
-end
-
-# Return the saved config for one EEG-aligned count-search run.
-function saved_count_search_run_config(
-    region_count::Int;
-    base_output_dir = joinpath(
-        dirname(dirname(dirname(@__DIR__))),
-        "experiments",
-        "figures_historical",
-        "region_grids",
-        "task2_topo_regions_eeg_aligned_count_search_pipeline28",
-    ),
-)
     RegionGrid64Config(
-        output_dir = joinpath(base_output_dir, @sprintf("N%02d", region_count)),
+        output_dir = dirname(SURVEY_GRID_REGIONS_FILE),
         basename = @sprintf("task2_topo_regions_N%02d_eeg_aligned", region_count),
         region_const_name = @sprintf("TOPO_REGIONS_%02d_EEG_ALIGNED", region_count),
         php_function_name = @sprintf("topo_polygons_%d", region_count),
@@ -125,38 +88,19 @@ function saved_count_search_run_config(
     )
 end
 
-# Load one saved EEG-aligned count-search region export without rebuilding the search.
-function load_saved_count_search_regions(
-    region_count::Int;
-    base_output_dir = joinpath(
-        dirname(dirname(dirname(@__DIR__))),
-        "experiments",
-        "figures_historical",
-        "region_grids",
-        "task2_topo_regions_eeg_aligned_count_search_pipeline28",
-    ),
-)
-    cfg = saved_count_search_run_config(region_count; base_output_dir = base_output_dir)
-    filepath = joinpath(cfg.output_dir, "regions.jl")
-    scratch = Module(gensym(:SavedCountSearchRegions))
-    Core.eval(scratch, Meta.parse(read(filepath, String)))
-    Core.eval(scratch, Symbol(cfg.region_const_name))
+# The count-search N=64 regions are the survey grid's regions.
+function load_saved_count_search_regions(region_count::Int)
+    saved_count_search_run_config(region_count)  # errors for counts other than 64
+    scratch = Module(gensym(:SurveyGridRegions))
+    Core.eval(scratch, Meta.parse(read(SURVEY_GRID_REGIONS_FILE, String)))
+    Core.eval(scratch, :TOPO_REGIONS_64_EEG_ALIGNED_PIPELINE28)
 end
 
-# Rebuild a lightweight layout from one saved EEG-aligned count-search run.
-function load_saved_count_search_layout(
-    region_count::Int;
-    base_output_dir = joinpath(
-        dirname(dirname(dirname(@__DIR__))),
-        "experiments",
-        "figures_historical",
-        "region_grids",
-        "task2_topo_regions_eeg_aligned_count_search_pipeline28",
-    ),
-)
-    cfg = saved_count_search_run_config(region_count; base_output_dir = base_output_dir)
+# Rebuild a lightweight layout from the count-search N=64 run (= the survey grid).
+function load_saved_count_search_layout(region_count::Int)
+    cfg = saved_count_search_run_config(region_count)
     layout_from_saved_regions(
-        load_saved_count_search_regions(region_count; base_output_dir = base_output_dir),
+        load_saved_count_search_regions(region_count),
         cfg;
         name = Symbol(@sprintf("count_search_N%02d", region_count)),
         title = @sprintf("Loaded EEG-aligned count-search N=%d grid", region_count),
