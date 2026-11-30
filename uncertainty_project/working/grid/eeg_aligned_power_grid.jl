@@ -3,7 +3,7 @@
 #
 # Writes
 #   data/regions/task2_topo_regions_64_eeg_aligned_pipeline28/  regions.jl/.tsv/.php, diagnostics.txt
-#   figures/region_grids/                                       candidate_comparison.png, preview_*.png
+#   figures/region_grids/                                       candidate_comparison.png/.pdf, preview_*.png
 #
 # Run from the repo root (long, overwrites the tracked files above):
 #   julia --project=uncertainty_project uncertainty_project/working/grid/eeg_aligned_power_grid.jl
@@ -21,6 +21,7 @@ using UnfoldSim
 @isdefined(make_layout) || include(joinpath(@__DIR__, "grid_partition.jl"))
 @isdefined(load_erp_subject_avgref_or_nothing) ||
     include(joinpath(@__DIR__, "..", "region_detection", "rereferencing.jl"))
+@isdefined(lato_fonts) || include(joinpath(@__DIR__, "..", "plot_helpers", "lato_fonts.jl"))
 
 Base.@kwdef struct EEGAlignedPowerGridConfig
     region_count::Int = 64
@@ -1084,7 +1085,7 @@ function categorical_region_colors(n)
     [RGBAf(get(cmap, (idx - 1) / max(n - 1, 1)), 0.38) for idx in 1:n]
 end
 
-function empty_topoplot_head!(ax, labels)
+function empty_topoplot_head!(ax, labels; head = (color = :black, linewidth = 3))
     transparent_cmap = cgrad([RGBAf(0, 0, 0, 0), RGBAf(0, 0, 0, 0)])
     h = eeg_topoplot!(
         ax,
@@ -1096,6 +1097,7 @@ function empty_topoplot_head!(ax, labels)
         colorrange = (0f0, 1f0),
         label_scatter = false,
         label_text = false,
+        head = head,
     )
     hidedecorations!(ax, label = false)
     hidespines!(ax)
@@ -1280,6 +1282,77 @@ function candidate_comparison_figure(result::EEGAlignedPowerResult; ncols = 3, p
     fig
 end
 
+# Readable names of the row patterns, for the paper's figure.
+const ROW_SPEC_PRINT_NAMES = Dict(
+    "base" => "base rows",
+    "base_tapered" => "tapered rows",
+    "boundary_balanced" => "boundary-balanced rows",
+    "cap_relief" => "cap-relief rows",
+)
+row_spec_print_name(name) = ROW_SPEC_PRINT_NAMES[replace(name, r"^rows\d+_" => "")]
+
+# Print version of `candidate_comparison_figure` for the paper's supplement: laid out at
+# the journal's full width (504 pt; 1 figure unit = 1 pt when saved with pt_per_unit = 1),
+# Lato, 8 pt titles and 7 pt metrics, no figure title (the caption replaces it). Drawn
+# like the supplement's labelled-grid and centre-bias figures (analysis repo,
+# pages/hit_miss.qmd): grey regions, head circle and nose, no ears. The area CV is about
+# the same for all six (0.3%), so the caption gives it once and the panels leave it out.
+function candidate_comparison_print_figure(result::EEGAlignedPowerResult; ncols = 3,
+                                           width = 504, panel_height = 168)
+    n_candidates = length(result.candidates)
+    nrows = cld(n_candidates, ncols)
+    fig = with_theme(Theme(fonts = lato_fonts())) do
+        fig = Figure(size = (width, panel_height * nrows), backgroundcolor = :white,
+                     figure_padding = (0, 0, 2, 0))
+        for (idx, candidate) in enumerate(result.candidates)
+            row, col = fldmod1(idx, ncols)
+            ax = Axis(fig[row, col]; backgroundcolor = :white, aspect = DataAspect())
+            empty_topoplot_head!(ax, result.montage_labels; head = (; visible = false))
+            for region in candidate.layout.regions
+                poly!(ax, region.polygon; color = RGBf(0.95, 0.95, 0.95),
+                      strokecolor = RGBf(0.6, 0.6, 0.6), strokewidth = 0.3)
+            end
+            scatter!(
+                ax,
+                [p[1] for p in result.montage_positions],
+                [p[2] for p in result.montage_positions];
+                color = RGBf(0.13, 0.13, 0.13),
+                markersize = 2.6,
+            )
+            # Head outline (the regions fill the head circle) and nose.
+            c, r = result.domain.center, Float32(result.domain.equivalent_radius)
+            outline = [result.domain.polygon; result.domain.polygon[1:1]]
+            lines!(ax, outline; color = RGBf(0.13, 0.13, 0.13), linewidth = 0.6)
+            lines!(ax, [c + Point2f(-0.09f0r, 0.995f0r), c + Point2f(0, 1.09f0r),
+                        c + Point2f(0.09f0r, 0.995f0r)];
+                   color = RGBf(0.13, 0.13, 0.13), linewidth = 0.6)
+            diag = candidate.diagnostics
+            is_selected = candidate === result.selected
+            ax.title = @sprintf(
+                "%s%d midline cells, %s",
+                is_selected ? "★ " : "",
+                candidate.midline_count,
+                row_spec_print_name(candidate.row_spec_name),
+            )
+            ax.subtitle = @sprintf(
+                "aspect %.2f (max %.2f) · clearance %.3f",
+                diag.mean_aspect_ratio,
+                diag.max_aspect_ratio,
+                diag.minimum_electrode_distance,
+            )
+            ax.titlesize = 8
+            ax.subtitlesize = 7
+            ax.titlefont = is_selected ? :bold : :regular
+            ax.titlegap = 2
+            ax.subtitlegap = 1
+        end
+        rowgap!(fig.layout, 6)
+        colgap!(fig.layout, 6)
+        fig
+    end
+    fig
+end
+
 function preview_empty_figure(result::EEGAlignedPowerResult)
     fig = Figure(size = (560, 560), backgroundcolor = :white)
     ax = Axis(fig[1, 1]; backgroundcolor = :white)
@@ -1332,6 +1405,7 @@ function write_outputs(result::EEGAlignedPowerResult)
     preview_labels_png = joinpath(figures_dir, "preview_labels.png")
     preview_suite_png = joinpath(figures_dir, "preview_suite.png")
     candidate_compare_png = joinpath(figures_dir, "candidate_comparison.png")
+    candidate_compare_pdf = joinpath(figures_dir, "candidate_comparison.pdf")
     diagnostics_txt = joinpath(output_dir, "diagnostics.txt")
     regions_jl = joinpath(output_dir, "regions.jl")
     polygons_php = joinpath(output_dir, "regions.php")
@@ -1342,6 +1416,8 @@ function write_outputs(result::EEGAlignedPowerResult)
     save(preview_labels_png, preview_labels_figure(result))
     save(preview_suite_png, preview_figure(result))
     save(candidate_compare_png, candidate_comparison_figure(result))
+    # Print PDF for the paper's supplement (Figure S1), 504 pt wide.
+    save(candidate_compare_pdf, candidate_comparison_print_figure(result); pt_per_unit = 1)
 
     write(diagnostics_txt, diagnostics_text(result) * "\n")
     write(regions_jl, julia_regions_text(result.selected.layout, cfg.base) * "\n")
@@ -1354,6 +1430,7 @@ function write_outputs(result::EEGAlignedPowerResult)
         preview_labels_png = preview_labels_png,
         preview_suite_png = preview_suite_png,
         candidate_compare_png = candidate_compare_png,
+        candidate_compare_pdf = candidate_compare_pdf,
         diagnostics_txt = diagnostics_txt,
         regions_jl = regions_jl,
         polygons_php = polygons_php,
