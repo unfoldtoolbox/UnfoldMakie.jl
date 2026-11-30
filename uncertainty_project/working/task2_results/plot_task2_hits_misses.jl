@@ -14,7 +14,7 @@
 #   region fill  - ground truth (region score, or share of trials it was the peak)
 #   dot area     - share of responses that selected the region
 #   orange core  - hits (selected region = peak); grey ring - misses
-#   (hit / near hit / miss figures: light orange = near hit, i.e. the selected
+#   (hit / neighbour hit / miss figures: light orange = neighbour hit, i.e. the selected
 #   region shares a border with the peak region)
 #
 # Outputs: figures/study_results/*.png (web, 2x) and *.pdf (print, 504 pt wide,
@@ -65,7 +65,7 @@ const T2_MISS = colorant"#3d3c3a"
 const T2_INK = colorant"#0b0b0b"
 const T2_INK2 = colorant"#52514e"
 const T2_PEAK_STROKE = colorant"#eb6834"
-# Near hit = selected region borders the peak. Lighter step of the hit hue so
+# Neighbour hit = selected region borders the peak. Lighter step of the hit hue so
 # hit > near hit > miss reads as an ordered scale (lightness carries it).
 const T2_NEAR = colorant"#f7b996"
 # Basic topoplot, the reference, has the same blue accent as in the analysis
@@ -281,7 +281,7 @@ t2_subtitle(rate, n, _kind = nothing) = @sprintf("%d%% hits · n = %d", round(In
 # ---------------------------------------------------------------------------
 
 const T2_LEGEND_RESPONSES = Dict(
-    :hit => "Hit (peak region)", :near => "Near hit (borders peak)", :miss => "Miss")
+    :hit => "Hit (peak region)", :near => "Neighbour hit (borders peak)", :miss => "Miss")
 const T2_LEGEND_REGIONS = Dict(
     :peak => (T2_PEAK_STROKE, 2.2, "Peak region"), :near => (T2_NEAR, 1.6, "Neighbouring regions"))
 
@@ -518,7 +518,7 @@ function t2_region_classes(geo, peaks)
 end
 
 const T2_CLASS_COLORS = Dict(:hit => T2_HIT, :near => T2_NEAR, :miss => T2_MISS)
-const T2_CLASS_LABELS = Dict(:hit => "Hit", :near => "Near hit", :miss => "Miss")
+const T2_CLASS_LABELS = Dict(:hit => "Hit", :near => "Neighbour hit", :miss => "Miss")
 
 # Long table: one row per stimulus x vistype with hit / near / miss counts.
 function t2_hit_near_miss_counts(stim, geo)
@@ -582,7 +582,7 @@ function t2_near_stimulus_figure(stim, counts, geo; panel = 200)
             ax = Axis(cell; width = panel, height = panel,
                 title = s, titlesize = t2_fs().col, titlecolor = T2_INK,
                 # Print panels are too narrow for one line: n goes on a second.
-                subtitle = @sprintf("hit %d%% · near %d%%%sn = %d", round(Int, 100cr.hit / cr.n_trials),
+                subtitle = @sprintf("hit %d%% · neighbour %d%%%sn = %d", round(Int, 100cr.hit / cr.n_trials),
                     round(Int, 100cr.near / cr.n_trials), T2_PRINT[] ? "\n" : " · ", cr.n_trials),
                 subtitlesize = t2_fs().subtitle, subtitlecolor = T2_INK2, titlegap = 2)
             t2_panel_classes!(ax, geo; fill = t2_vec(sdf, :score), prop_selected = t2_vec(sdf, :prop_selected),
@@ -611,6 +611,21 @@ end
 # Side-by-side bars, each from zero (Wilke ch. 10: interior segments of a
 # stacked bar cannot be compared because both their ends move). Misses are the
 # remainder and are listed on the analysis page.
+# Double slash at the right end of an axis's bottom spine, for an axis that stops
+# short of 100% (same shape as x_axis_end_mark() in the analysis repo's R code:
+# the spine continues into two slanted strokes). `u` is the mark's unit in layout
+# units; the mark is drawn in the axis's block scene so it is not clipped.
+function t2_x_end_mark!(ax; u = 3.5)
+    segs = lift(ax.scene.viewport) do vp
+        x, y = vp.origin[1] + vp.widths[1], vp.origin[2]
+        Point2f[(x - 0.5u, y), (x + 0.9u, y),
+                (x + 0.2u, y - 1.2u), (x + 1.6u, y + 1.2u),
+                (x + 1.6u, y - 1.2u), (x + 3.0u, y + 1.2u)]
+    end
+    linesegments!(ax.blockscene, segs; color = ax.bottomspinecolor[],
+        linewidth = ax.spinewidth[], inspectable = false)
+end
+
 function t2_near_vistype_figure(counts)
     vc = filter(:vistype => !=("all"), counts)
     agg(df) = combine(groupby(df, :vistype), [:hit, :near, :miss, :n_trials] .=> sum .=> [:hit, :near, :miss, :n])
@@ -652,10 +667,11 @@ function t2_near_vistype_figure(counts)
                 align = (:left, :center), fontsize = t2_fs().value, color = T2_INK2)
         end
         xlims!(ax, 0, xmax); ylims!(ax, 0.4, length(T2_VISTYPES) + 0.6)
+        xmax < 1 && t2_x_end_mark!(ax)  # axis stops short of 100%
     end
     Legend(fig[3, 1:2], Any[[PolyElement(color = T2_CLASS_COLORS[c]) for c in (:hit, :near)]...,
             LineElement(color = T2_INK, linewidth = 1.2, points = Point2f[(0, 0.5), (1, 0.5)])],
-        ["Hit (peak region)", "Near hit (borders the peak)", "95% interval (Wilson)"];
+        ["Hit (peak region)", "Neighbour hit (borders the peak)", "95% interval (Wilson)"];
         framevisible = false, orientation = :horizontal, labelsize = t2_fs().legend, labelcolor = T2_INK,
         patchsize = (18, 18), colgap = 28)
     colgap!(fig.layout, 36); rowgap!(fig.layout, 24)
