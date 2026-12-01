@@ -205,6 +205,7 @@ function plot_combined_uncerts(
         common...,
         colorrange_mode = colorrange_mode,
         colorbox = corner_colorbox,
+        uncert_tick_range = get(style, :corner_uncert_tick_range, :extrema),
         topo_size = style.bivariate_topo_size,
         colorbox_size = style.bivariate_colorbox_size,
         axis_labelsize = style.bivariate_axis_labelsize,

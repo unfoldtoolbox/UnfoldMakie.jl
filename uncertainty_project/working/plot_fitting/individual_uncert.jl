@@ -267,6 +267,9 @@ function plot_bivariate_corner!(
     axis_ticklabelsize = 12,
     colorbox_gap = 5,
     BG = :white,
+    # SE tick labels: :extrema (min to max, as in the study's stimuli) or :quantile (the
+    # 0.5-99.5% range that sets the map colours, as the range version labels them).
+    uncert_tick_range = :extrema,
 )
     gl = f isa Figure ? f.layout :
          f isa GridLayout ? f :
@@ -286,7 +289,14 @@ function plot_bivariate_corner!(
         )...;
         length = n_cols,
     ))
-    yticks = collect(range(extrema(vec_uncert)...; length = n_rows))
+    uncert_tick_range in (:extrema, :quantile) ||
+        error("uncert_tick_range must be :extrema or :quantile, got $(repr(uncert_tick_range)).")
+    yticks = collect(range(
+        (uncert_tick_range == :quantile ?
+            Float32.(quantile(collect(filter(isfinite, vec_uncert)), norm_qrange)) :
+            extrema(vec_uncert))...;
+        length = n_rows,
+    ))
 
     label_inds_x = [1, 3, n_cols]
     label_inds_y = [1, 3, n_rows]

@@ -75,6 +75,10 @@ const F1_STYLE = (
     markers_legend_position = :between,
     triple_topo_rowgap = 0,
     triple_topo_colgap = -20,
+    # (b) labels SE like (c), from the 0.5-99.5% quantile range that sets both maps'
+    # colours (2.1 instead of the minimum 2.0; approved as prototype 5, 1 Dec 2026). The
+    # stimuli keep the default (:extrema).
+    corner_uncert_tick_range = :quantile,
     panel_label_padding = vcat(fill((0, 0, 58, 0), 3), fill((0, 0, 96, 0), 3)),
 )
 
