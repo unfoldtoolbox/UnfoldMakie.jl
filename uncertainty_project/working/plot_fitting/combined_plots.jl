@@ -300,6 +300,15 @@ function plot_combined_uncerts(
         push!(lays, gh)
     end
 
+    # `panel_labels` replaces the label texts (one per panel, e.g. "(a) Adjacent"
+    # for the paper); `panel_label_font` their font (default bold).
+    if haskey(style, :panel_labels)
+        length(style.panel_labels) == length(labs) ||
+            error("`panel_labels` needs $(length(labs)) entries, got $(length(style.panel_labels)).")
+        labs = collect(style.panel_labels)
+    end
+    panel_label_font = get(style, :panel_label_font, :bold)
+
     # `panel_label_padding` is one padding for all labels, or a vector with one
     # per panel (A, B, ...), e.g. to lift one row's labels more than another's.
     label_paddings = style.panel_label_padding isa AbstractVector ?
@@ -320,7 +329,7 @@ function plot_combined_uncerts(
             target,
             lab;
             fontsize = panel_label_fontsize,
-            font = :bold,
+            font = panel_label_font,
             padding = label_padding,
             halign = :left,
             tellwidth = false,

@@ -1,5 +1,5 @@
 # Figure 1 of the paper (teaser): the six uncertainty visualizations, panels
-# A-F, for one example ERP (P3, subject 8, 129 ms, condition 1).
+# (a)-(f), for one example ERP (P3, subject 8, 129 ms, condition 1).
 # Subject 8 (not 11, as an example comment in stimuli_plotting.jl suggests)
 # reproduces the colour bars of the earlier version of the figure: voltage
 # +-7.6 uV, SE 2.04-4.36, CI panels +-9.7, HOP +-10.9 (f1_data prints them).
@@ -12,7 +12,7 @@
 #
 # Output: a vector PDF 504 pt wide (the journal's full text width) with Lato
 # embedded; tick labels 7 pt, axis labels 8 pt (7 pt under E, where two share
-# a row), panel labels 9 pt bold.
+# a row), panel labels 9 pt regular.
 # Default path: figures/paper/example_topoplots.pdf (copy it into the
 # manuscript's figures/ folder).
 
@@ -60,6 +60,11 @@ const F1_STYLE = (
     # into the free band above each row: row 1 into the top figure padding, row 2
     # into the space below row 1's colour bars, clear of D's nose and markers.
     panel_label_row_aligned = true,
+    # IEEE part labels like the paper's other multi-part figures: lowercase letters in
+    # parentheses, plain weight, names in sentence case (1 Dec 2026; was "A. Adjacent" bold).
+    panel_labels = ["(a) Adjacent", "(b) Bivariate corners", "(c) Bivariate range",
+        "(d) Marker size change", "(e) Confidence intervals", "(f) Hypothetical outcome plots"],
+    panel_label_font = :regular,
     panel_label_padding = vcat(fill((0, 0, 58, 0), 3), fill((0, 0, 96, 0), 3)),
 )
 
