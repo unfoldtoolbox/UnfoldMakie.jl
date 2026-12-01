@@ -752,6 +752,9 @@ function plot_uncert_markers!(
     legend_digits = 2,  # decimals of the marker-size legend labels
     row_gap = -10,
     topo_size = nothing,
+    # :bottom (default): horizontal size legend under the map, colour bar from the
+    # topoplot. :between: vertical size legend between the map and the colour bar.
+    legend_position = :bottom,
 )
     gl = f isa GridLayout ? f : f isa Figure ? (f[1, 1] = GridLayout()) : (f[] = GridLayout())
 
@@ -764,8 +767,20 @@ function plot_uncert_markers!(
         (vec_uncert .- minimum(vec_uncert)) ./ (maximum(vec_uncert) - minimum(vec_uncert))
     uncert_scaled = uncert_norm .* 30 .+ 10
 
+    between = legend_position == :between
+    legend_position in (:bottom, :between) ||
+        error("legend_position must be :bottom or :between, got $(repr(legend_position)).")
+    lims = _shared_scalar_topoplot_range(vec_estimate; colorrange_mode = colorrange_mode)
+    ticks5 = _scalar_colorbar_ticks(lims; colorrange_mode = colorrange_mode)
+    colorbar_kw = between ? (; layout = (; use_colorbar = false)) : (; colorbar = (;
+        labelsize = colorbar_labelsize,
+        ticklabelsize = colorbar_ticklabelsize,
+        height = colorbar_height,
+        ticks = ticks5,
+    ))
+
     plot_topoplot!(
-        gl[1:3, 1],
+        between ? gl[1, 1] : gl[1:3, 1],
         vec_estimate;
         topo_args...,
         axis = (; xlabel = "", xlabelsize = axis_labelsize, ylabelsize = axis_labelsize),
@@ -783,19 +798,12 @@ function plot_uncert_markers!(
             (isnothing(topo_size) ? NamedTuple() : (; width = topo_size, height = topo_size))...,
         ),
         visual = _scalar_topoplot_visual(;
+            (between ? (; limits = lims) : NamedTuple())...,
             colormap = _shared_colormap,
             contours = enable_contour,
             colorrange_mode = colorrange_mode,
         ),
-        colorbar = (;
-            labelsize = colorbar_labelsize,
-            ticklabelsize = colorbar_ticklabelsize,
-            height = colorbar_height,
-            ticks = _scalar_colorbar_ticks(
-                _shared_scalar_topoplot_range(vec_estimate; colorrange_mode = colorrange_mode);
-                colorrange_mode = colorrange_mode,
-            ),
-        ),
+        colorbar_kw...,
     )
 
     markersizes = round.(Int, range(extrema(uncert_scaled)...; length = 5))
@@ -814,7 +822,7 @@ function plot_uncert_markers!(
     ]
 
     Legend(
-        gl[4, 1],
+        between ? gl[1, 2] : gl[4, 1],
         group_size,
         ["$x" for x in markerlabels],
         uncert_label,
@@ -822,17 +830,31 @@ function plot_uncert_markers!(
         framevisible = false,
         labelsize = legend_labelsize,
         titlesize = legend_titlesize,
-        orientation = :horizontal,
-        titleposition = :left,
+        orientation = between ? :vertical : :horizontal,
+        titleposition = between ? :top : :left,
         colgap = legend_colgap,
         margin = legend_margin,
         backgroundcolor = BG,
     )
-    rowsize!(gl, 1, Relative(0.35))
-    rowsize!(gl, 2, Relative(0.3))
-    rowsize!(gl, 3, Relative(0.3))
-    rowsize!(gl, 4, Auto(0.15))
-    rowgap!(gl, row_gap)
+    if between
+        # A fixed map leaves its column wider than the map; pin it so the legend and colour
+        # bar follow the map directly.
+        isnothing(topo_size) || colsize!(gl, 1, Fixed(topo_size))
+        Colorbar(
+            gl[1, 3],
+            colormap = _resolved_scalar_colormap(_shared_colormap; colorrange_mode = colorrange_mode),
+            limits = lims, ticks = ticks5, label = "Voltage [µV]",
+            labelsize = colorbar_labelsize, ticklabelsize = colorbar_ticklabelsize,
+            vertical = true, height = colorbar_height, flipaxis = true,
+            labelrotation = -π / 2,
+        )
+    else
+        rowsize!(gl, 1, Relative(0.35))
+        rowsize!(gl, 2, Relative(0.3))
+        rowsize!(gl, 3, Relative(0.3))
+        rowsize!(gl, 4, Auto(0.15))
+        rowgap!(gl, row_gap)
+    end
     return gl
 end
 

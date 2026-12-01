@@ -27,7 +27,8 @@ const F1_TASK, F1_SUBJECT, F1_TIMEPOINT, F1_CONDITION = "P3", 8, 129, 1
 const F1_OUT = get(ARGS, 1, joinpath(dirname(dirname(@__DIR__)), "figures", "paper", "example_topoplots.pdf"))
 
 # Layout canvas of the :wide combined layout; the PDF is scaled to 504 pt.
-const F1_SIZE = (1800, 850)
+# 720 high (was 850, 1 Dec 2026): (d) and (f) now have the map size of (b) and (c).
+const F1_SIZE = (1800, 720)
 const F1_PRINT_WIDTH = 504.0
 const F1_PT = F1_PRINT_WIDTH / F1_SIZE[1]  # pt per layout unit
 f1_units(pt) = round(pt / F1_PT; digits = 1)  # layout units that print at `pt`
@@ -65,6 +66,15 @@ const F1_STYLE = (
     panel_labels = ["(a) Adjacent", "(b) Bivariate corners", "(c) Bivariate range",
         "(d) Marker size change", "(e) Confidence intervals", "(f) Hypothetical outcome plots"],
     panel_label_font = :regular,
+    # Equal map sizes (Figure 1 review, 1 Dec 2026, approved as prototype 4): (d) and (f)
+    # get the fixed size of the bivariate maps instead of filling row 2; (d) puts its SE
+    # size legend between the map and the colour bar (no empty gap); the three interval
+    # maps in (e) overlap less, so they no longer collide in the shorter row.
+    markers_fixed_topo_size = 250,
+    hop_fixed_topo_size = 250,
+    markers_legend_position = :between,
+    triple_topo_rowgap = 0,
+    triple_topo_colgap = -20,
     panel_label_padding = vcat(fill((0, 0, 58, 0), 3), fill((0, 0, 96, 0), 3)),
 )
 

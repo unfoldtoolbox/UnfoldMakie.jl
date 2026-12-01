@@ -241,6 +241,9 @@ function plot_combined_uncerts(
         axis_labelsize = style.markers_axis_labelsize,
         colorbar_labelsize = style.markers_colorbar_labelsize,
         colorbar_ticklabelsize = style.markers_colorbar_ticklabelsize,
+        # Optional fixed map size (default: fill the panel), e.g. to match the bivariate maps.
+        topo_size = get(style, :markers_fixed_topo_size, nothing),
+        legend_position = get(style, :markers_legend_position, :bottom),
         colorbar_height = style.triple_colorbar_height,
         legend_labelsize = style.markers_legend_labelsize,
         legend_titlesize = style.markers_legend_titlesize,
@@ -280,6 +283,7 @@ function plot_combined_uncerts(
             uncert_label = uncert_label,
             colorrange_mode = colorrange_mode,
             axis_labelsize = style.hop_axis_labelsize,
+            topo_size = get(style, :hop_fixed_topo_size, nothing),
             colorbar_labelsize = style.hop_colorbar_labelsize,
             colorbar_ticklabelsize = style.markers_colorbar_ticklabelsize,
             colorbar_height = style.triple_colorbar_height,
