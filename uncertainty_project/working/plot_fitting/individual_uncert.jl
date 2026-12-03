@@ -89,7 +89,16 @@ function plot_adjacent!(
     colorbar_width = 180,
     axis_labelsize = 24,
     uncert_tick_digits = nothing,  # e.g. 1: SE colour-bar ticks with one decimal
+    # Axis margins of the voltage map. :stimulus = the margins of the experiment's
+    # stimuli (top margin -0.01 clips the nose and the frontal rim electrodes);
+    # :default = Makie's defaults, as the SE map next to it (whole head).
+    estimate_autolimitmargin = :stimulus,
 )
+    estimate_margins =
+        estimate_autolimitmargin == :stimulus ?
+            (; xautolimitmargin = (0.02, 0.02), yautolimitmargin = (0.03, -0.01)) :
+        estimate_autolimitmargin == :default ? (;) :
+            error("estimate_autolimitmargin must be :stimulus or :default")
     gl = f isa GridLayout ? f : f isa Figure ? (f[1, 1] = GridLayout()) : (f[] = GridLayout())
     estimate_lims = _shared_scalar_topoplot_range(vec_estimate; colorrange_mode = colorrange_mode)
     uncert_lims = _shared_scalar_topoplot_range(vec_uncert; colorrange_mode = colorrange_mode)
@@ -111,8 +120,7 @@ function plot_adjacent!(
         ),
         axis = (;
             xlabel = "",
-            xautolimitmargin = (0.02, 0.02),
-            yautolimitmargin = (0.03, -0.01),
+            estimate_margins...,
         ),
         topo_axis = (; backgroundcolor = BG),
         colorbar = (;

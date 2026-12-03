@@ -197,6 +197,7 @@ function plot_combined_uncerts(
         colorbar_width = style.adjacent_colorbar_width,
         axis_labelsize = style.adjacent_axis_labelsize,
         uncert_tick_digits = get(style, :adjacent_uncert_tick_digits, nothing),
+        estimate_autolimitmargin = get(style, :adjacent_estimate_autolimitmargin, :stimulus),
     )
     plot_bivariate_corner!(
         gb,
