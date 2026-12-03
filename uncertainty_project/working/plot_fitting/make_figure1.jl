@@ -54,6 +54,9 @@ const F1_STYLE = (
     bivariate_axis_ticklabelsize = F1_TICK,
     bivariate_topo_size = 250,  # smaller than :wide (300) so the larger text fits the width
     bivariate_colorbox_size = 130,
+    # Key for the hatched legend cells (combinations that do not occur in the map), above
+    # the (b) and (c) legends (you, 3 Dec 2026).
+    bivariate_hatch_key = "not in map",
     markers_axis_labelsize = F1_LABEL,
     markers_colorbar_labelsize = F1_LABEL,
     markers_colorbar_ticklabelsize = F1_TICK,  # also the CI and HOP colour bars

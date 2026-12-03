@@ -259,6 +259,31 @@ function _draw_absent_colorbox_hatching!(ax, occupied; linewidth = 1.4, color = 
     ax
 end
 
+# Key for the hatching: one hatched cell with a label (e.g. "not in map"), drawn just
+# above the colour box in the same grid cell (`pos`), left-aligned with it. It takes no
+# layout space, so nothing else moves. `row_height` is the height of the grid row (the
+# map's fixed size); the key sits `gap` layout units above the box. Figure 1 only
+# (3 Dec 2026); the stimuli have no key.
+function _draw_hatch_key!(pos, label; colorbox_size, n_cells, row_height, gap = 10,
+        labelsize = 12, linewidth = 1.4, BG = :white)
+    cell = colorbox_size / n_cells
+    bottom = (row_height + colorbox_size) / 2 + gap  # key bottom, from the row's bottom
+    # CairoMakie clips text to its axis, so the key's axis is `extra_cells` wider than
+    # the box (room for the label); it takes no layout space (tellwidth = false).
+    extra_cells = 2
+    ax = Axis(pos; width = colorbox_size + extra_cells * cell, height = cell, halign = :left,
+        valign = bottom / (row_height - cell), tellwidth = false, tellheight = false,
+        limits = (0.5, 0.5 + n_cells + extra_cells, 0.5, 1.5), backgroundcolor = :transparent)
+    hidedecorations!(ax)
+    hidespines!(ax)
+    poly!(ax, Rect2f(0.5, 0.5, 1, 1); color = :white,
+        strokecolor = RGBf(0.6, 0.6, 0.6), strokewidth = 0.8)
+    lines!(ax, [1 - 0.42, 1 + 0.42], [1 - 0.42, 1 + 0.42]; color = :black,
+        linewidth = linewidth)
+    text!(ax, 1.75, 1.0; text = label, align = (:left, :center), fontsize = labelsize)
+    ax
+end
+
 function plot_bivariate_corner!(
     f::Union{GridPosition,GridLayout,Figure},
     vec_estimate,
@@ -270,6 +295,7 @@ function plot_bivariate_corner!(
     order_vertical = :low_to_high,
     wireframe = false,
     hatch = true,
+    hatch_key = nothing,  # label of a one-cell hatching key above the box, e.g. "not in map"
     show_colorbox = true,
     colorbox = nothing,
     topo_size = nothing,
@@ -388,6 +414,9 @@ function plot_bivariate_corner!(
         # Match hatching to the interpolated topoplot that is actually shown.
         occupied = topo_plot.plots[1].bivariate_occupied_bins[]
         _draw_absent_colorbox_hatching!(colorbox_ax, occupied)
+        isnothing(hatch_key) || isnothing(topo_size) ||
+            _draw_hatch_key!(gl[1, 2], hatch_key; colorbox_size, n_cells = n_cols,
+                row_height = topo_size, labelsize = axis_ticklabelsize, BG)
     end
     hidedecorations!(topo_axis, label = false); hidespines!(topo_axis)
     show_colorbox && colgap!(gl, colorbox_gap)
@@ -512,6 +541,7 @@ function plot_bivariate_range!(
     order_vertical = :low_to_high,
     wireframe = false,
     hatch = true,
+    hatch_key = nothing,  # label of a one-cell hatching key above the box, e.g. "not in map"
     enable_contour=true,
     colorrange_mode = :diverging_balanced,
     colorbox = nothing,
@@ -606,6 +636,9 @@ function plot_bivariate_range!(
     if hatch
         occupied = topo_plot.plots[1].bivariate_occupied_bins[]
         _draw_absent_colorbox_hatching!(ax, occupied)
+        isnothing(hatch_key) || isnothing(topo_size) ||
+            _draw_hatch_key!(gl[1, 2], hatch_key; colorbox_size, n_cells = n_cb,
+                row_height = topo_size, labelsize = axis_ticklabelsize, BG)
     end
     if wireframe == true # wireframe / cell borders
         for x in 0.5:1:(n_cols + 0.5)

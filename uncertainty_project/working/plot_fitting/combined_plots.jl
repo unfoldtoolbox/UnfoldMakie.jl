@@ -213,6 +213,7 @@ function plot_combined_uncerts(
         axis_ticklabelsize = style.bivariate_axis_ticklabelsize,
         colorbox_gap = style.bivariate_colorbox_gap,
         hatch = true,
+        hatch_key = get(style, :bivariate_hatch_key, nothing),
         BG = BG,
     )
     plot_bivariate_range!(
@@ -230,6 +231,7 @@ function plot_combined_uncerts(
         axis_ticklabelsize = style.bivariate_axis_ticklabelsize,
         colorbox_gap = style.bivariate_colorbox_gap,
         hatch = true,
+        hatch_key = get(style, :bivariate_hatch_key, nothing),
         BG = BG,
     )
     plot_uncert_markers!(
