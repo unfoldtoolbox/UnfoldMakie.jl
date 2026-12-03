@@ -43,9 +43,12 @@ function _resolved_scalar_colormap(colormap; colorrange_mode = :diverging_balanc
     return resolved_visual.colormap
 end
 
-_tick_label_1dp(x) = @sprintf("%.1f", Float64(x))
+# Minus sign in tick labels and in "Mean - SE". The stimuli keep the hyphen ("-");
+# Figure 1 of the paper sets the real minus sign, UNCERT_MINUS[] = "−" (3 Dec 2026).
+const UNCERT_MINUS = Ref("-")
+_tick_label_ndp(x, digits) = replace(@sprintf("%.*f", digits, Float64(x)), "-" => UNCERT_MINUS[])
+_tick_label_1dp(x) = _tick_label_ndp(x, 1)
 _tick_labels_1dp(values) = _tick_label_1dp.(values)
-_tick_label_ndp(x, digits) = @sprintf("%.*f", digits, Float64(x))
 
 function _distinct_tick_labels(values; min_digits = 1, max_digits = 4)
     for digits in min_digits:max_digits
@@ -768,6 +771,9 @@ function plot_uncert_markers!(
     legend_margin = (24, 10, 0, 0),
     legend_colgap = 5,
     legend_digits = 2,  # decimals of the marker-size legend labels
+    # Width and height of each size-legend row, as a share of the largest marker. At 0.8
+    # (the stimuli) the largest ring overflows its row and touches its label.
+    legend_patch_scale = 0.8,
     row_gap = -10,
     topo_size = nothing,
     # :bottom (default): horizontal size legend under the map, colour bar from the
@@ -844,7 +850,7 @@ function plot_uncert_markers!(
         group_size,
         ["$x" for x in markerlabels],
         uncert_label,
-        patchsize = (maximum(markersizes) * 0.8, maximum(markersizes) * 0.8),
+        patchsize = (maximum(markersizes) * legend_patch_scale, maximum(markersizes) * legend_patch_scale),
         framevisible = false,
         labelsize = legend_labelsize,
         titlesize = legend_titlesize,
@@ -984,7 +990,7 @@ function plot_triple_CI!(
         pB,
         vec_estimate .- vec_uncert;
         topo_args...,
-        axis = (; backgroundcolor=BG, xlabelsize=axis_labelsize, xlabel="Mean - $uncert_label"),
+        axis = (; backgroundcolor=BG, xlabelsize=axis_labelsize, xlabel="Mean $(UNCERT_MINUS[]) $uncert_label"),
         topo_axis = topo_axis_cfg,
         visual = visual,
         layout = (; use_colorbar=false),

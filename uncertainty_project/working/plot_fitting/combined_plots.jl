@@ -252,6 +252,7 @@ function plot_combined_uncerts(
         legend_margin = style.markers_legend_margin,
         legend_colgap = style.markers_legend_colgap,
         legend_digits = get(style, :markers_legend_digits, 2),
+        legend_patch_scale = get(style, :markers_legend_patch_scale, 0.8),
         row_gap = style.markers_row_gap,
     )
     plot_triple_CI!(

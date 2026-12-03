@@ -27,6 +27,10 @@ using Printf
 include("combined_plots.jl")
 include("../plot_helpers/lato_fonts.jl")
 
+# Real minus signs (U+2212) in tick labels and "Mean − Std Error" (3 Dec 2026); the
+# stimuli keep the hyphen.
+UNCERT_MINUS[] = "−"
+
 const F1_TASK, F1_SUBJECT, F1_TIMEPOINT, F1_CONDITION = "P3", 8, 129, 1
 const F1_OUT = get(ARGS, 1, joinpath(dirname(dirname(@__DIR__)), "figures", "paper", "figure1_panels.pdf"))
 
@@ -46,7 +50,7 @@ const F1_STYLE = (
     adjacent_colorbar_ticklabelsize = F1_TICK,
     adjacent_colorbar_width = 220,  # room for five 7 pt tick labels per bar
     adjacent_axis_labelsize = F1_LABEL,
-    bivariate_axis_labelsize = F1_TICK,
+    bivariate_axis_labelsize = F1_LABEL,  # "Std Error", "Voltage [µV]" 8 pt like the others
     bivariate_axis_ticklabelsize = F1_TICK,
     bivariate_topo_size = 250,  # smaller than :wide (300) so the larger text fits the width
     bivariate_colorbox_size = 130,
@@ -56,7 +60,10 @@ const F1_STYLE = (
     markers_legend_labelsize = F1_TICK,
     markers_legend_titlesize = F1_LABEL,
     markers_legend_margin = (0, 0, 0, 16),  # space between the legend and the topoplot
-    markers_legend_colgap = 16,  # each value clear of the next marker
+    # Each row as wide as the largest ring with its stroke (40 + 8 units), so every value
+    # sits next to its own ring, clear of it (was 0.8: "4.4" touched its ring; 3 Dec 2026).
+    markers_legend_patch_scale = 1.2,
+    markers_legend_colgap = 8,
     markers_legend_digits = 1,
     adjacent_uncert_tick_digits = 1,  # SE colour bar: 2.0 ... 4.4
     # (a) voltage map with the whole head, like the SE map beside it (Figure 1 review
