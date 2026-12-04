@@ -86,7 +86,7 @@ const F1_STYLE = (
     # parentheses, plain weight, names in sentence case (1 Dec 2026; was "A. Adjacent" bold).
     # Names as in the paper (2 Dec 2026: one name per design in every figure and table).
     panel_labels = ["(a) Adjacent plots", "(b) Bivariate corners", "(c) Bivariate range",
-        "(d) Uncertainty markers", "(e) Confidence interval plot", "(f) Hypothetical outcome plot"],
+        "(d) Uncertainty markers", "(e) Confidence interval map", "(f) Hypothetical outcome plot"],
     panel_label_font = :regular,
     # Equal map sizes (Figure 1 review, 1 Dec 2026, approved as prototype 4): (d) and (f)
     # get the fixed size of the bivariate maps instead of filling row 2; (d) puts its SE

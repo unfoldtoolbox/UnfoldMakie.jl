@@ -42,10 +42,10 @@ const T2_VISTYPES = [
 const T2_VISTYPE_LABELS = Dict(
     "all" => "All visualizations",
     "adjacent" => "Adjacent plots",
-    "animation" => "Animation",
-    "bivariate_corner" => "Bivariate corner",
+    "animation" => "HOP",
+    "bivariate_corner" => "Bivariate corners",
     "bivariate_range" => "Bivariate range",
-    "triple_CI" => "Confidence intervals",
+    "triple_CI" => "CI map",
     "uncert_markers" => "Uncertainty markers",
     "basic" => "Basic topoplot",
 )
@@ -94,9 +94,9 @@ t2_legend_ncols(n) = T2_PRINT[] ? min(n, T2_PRINT_LEGEND_COLS) : n
 
 # Two-line column titles so long visualization names fit a panel width.
 const T2_VISTYPE_LABELS2 = Dict(
-    "all" => "All\nvisualizations", "adjacent" => "Adjacent\nplots", "animation" => "Animation\n ",
-    "bivariate_corner" => "Bivariate\ncorner", "bivariate_range" => "Bivariate\nrange",
-    "triple_CI" => "Confidence\nintervals", "uncert_markers" => "Uncertainty\nmarkers",
+    "all" => "All\nvisualizations", "adjacent" => "Adjacent\nplots", "animation" => "HOP\n ",
+    "bivariate_corner" => "Bivariate\ncorners", "bivariate_range" => "Bivariate\nrange",
+    "triple_CI" => "CI map\n ", "uncert_markers" => "Uncertainty\nmarkers",
     "basic" => "Basic\ntopoplot",
 )
 
