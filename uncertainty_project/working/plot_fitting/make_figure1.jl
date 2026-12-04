@@ -45,6 +45,7 @@ const F1_GAP = (200, 200)             # column and row gap on the canvas, layout
 f1_units(pt) = round(pt / F1_PT; digits = 1)  # layout units that print at `pt`
 
 const F1_TICK, F1_LABEL, F1_PANEL = f1_units(7), f1_units(8), f1_units(9)
+const F1_TRIPLE_TOPO_SIZE = 160  # (e) map axes, layout units (heads 37.2 pt wide)
 const F1_STYLE = (
     adjacent_colorbar_labelsize = F1_LABEL,
     adjacent_colorbar_ticklabelsize = F1_TICK,
@@ -95,8 +96,13 @@ const F1_STYLE = (
     markers_fixed_topo_size = 250,
     hop_fixed_topo_size = 250,
     markers_legend_position = :between,
-    triple_topo_rowgap = 0,
-    triple_topo_colgap = -20,
+    # (e) maps 14% larger (you, 4 Dec 2026): fixed map size F1_TRIPLE_TOPO_SIZE (before:
+    # the maps filled the cell, heads 32.6 pt wide; now 37.2 pt). With HOP the combined
+    # layout subtracts 30 (rows) and 28 (columns), so the gaps used are -45 and -21. The
+    # heads do not touch: 10 pt between the top head and each lower head (was 13.8 pt),
+    # 39.5 pt between the two lower heads, room for their labels.
+    triple_topo_rowgap = -15,
+    triple_topo_colgap = 7,
     # (b) labels SE like (c), from the 0.5-99.5% quantile range that sets both maps'
     # colours (2.1 instead of the minimum 2.0; approved as prototype 5, 1 Dec 2026). The
     # stimuli keep the default (:extrema).
@@ -126,6 +132,7 @@ function f1_figure(signal, se, labels)
         figure_size = F1_SIZE, layout_mode = :wide,
         figure_padding = (20, 20, 5, 50),
         panel_label_fontsize = F1_PANEL, include_hop = true, return_hop = true,
+        triple_topo_size = F1_TRIPLE_TOPO_SIZE,
         # Panel labels are set by the Typst composition, not here.
         style_overrides = merge(F1_STYLE, (; panel_labels = fill("", 6))))
     fig = res.figure
@@ -135,7 +142,35 @@ function f1_figure(signal, se, labels)
     colgap!(fig.layout, F1_GAP[1])
     rowgap!(fig.layout, F1_GAP[2])
     stack_boxes = f1_hop_stack!(fig, res.hop_boot_means)
+    f1_thin_lines!(fig)
     fig, stack_boxes
+end
+
+# Thinner lines for print than in the stimuli (you, 4 Dec 2026: "lines are too thick"):
+# the head outline, ears and nose (TopoPlots' head linewidth 3 = 0.84 pt here) and the
+# contour lines (Makie's default 1 = 0.28 pt). Marker rings, hatching and legend grids
+# keep their widths. Figure 1 only: the stimuli (stimuli_plotting.jl) are unchanged.
+const F1_HEAD_LINEWIDTH = 1.8     # layout units, about 0.5 pt
+const F1_CONTOUR_LINEWIDTH = 0.7  # about 0.2 pt
+
+function f1_thin_lines!(fig)
+    n = Dict(:head => 0, :contour => 0)
+    function walk(p)
+        if p isa Makie.Contour
+            p.linewidth = F1_CONTOUR_LINEWIDTH
+            n[:contour] += 1
+            return
+        elseif p isa Makie.Lines && to_value(p.linewidth) == 3
+            p.linewidth = F1_HEAD_LINEWIDTH
+            n[:head] += 1
+        end
+        foreach(walk, p.plots)
+    end
+    for c in fig.content
+        c isa Makie.Axis && foreach(walk, c.scene.plots)
+    end
+    @printf("thinner lines: %d head outlines, %d contour plots\n", n[:head], n[:contour])
+    fig
 end
 
 # Each panel's box in layout units: its grid cell's content plus what sticks out of it
