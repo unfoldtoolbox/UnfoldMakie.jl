@@ -142,8 +142,36 @@ function f1_figure(signal, se, labels)
     colgap!(fig.layout, F1_GAP[1])
     rowgap!(fig.layout, F1_GAP[2])
     stack_boxes = f1_hop_stack!(fig, res.hop_boot_means)
+    f1_ci_mean_label!(fig)
     f1_thin_lines!(fig)
     fig, stack_boxes
+end
+
+# "Mean" under the top map of (e) (you, 8 Dec 2026, from the Wilke check: only the two
+# lower maps had labels). A free Label outside the layout, like (f)'s "Selected frames",
+# so nothing moves; font, size and distance from the head copied from the lower labels.
+# It sits between the two lower heads. Figure 1 only; the stimuli have no such label.
+const F1_CI_MEAN_LABEL = "Mean"
+
+function f1_ci_mean_label!(fig)
+    Makie.update_state_before_display!(fig)
+    g = only(filter(x -> x isa GridLayout, contents(fig.layout[2, 2])))
+    axes = Axis[]
+    walk(g) = for c in contents(g)
+        c isa GridLayout ? walk(c) :
+            (c isa Axis && any(p -> p isa TopoPlots.EEG_TopoPlot, c.scene.plots) && push!(axes, c))
+    end
+    walk(g)
+    length(axes) == 3 || error("expected 3 maps in (e), found $(length(axes))")
+    top = argmax(ax -> ax.scene.viewport[].origin[2], axes)
+    ref = only(filter(ax -> ax !== top && !isempty(ax.xlabel[]), axes)[1:1])
+    vp = top.scene.viewport[]
+    (x0, y0), (w, _) = vp.origin, vp.widths
+    h = ref.xlabelsize[] * 2  # room for one line
+    Label(fig; bbox = BBox(x0, x0 + w, y0 - h, y0), text = F1_CI_MEAN_LABEL,
+        fontsize = ref.xlabelsize[], font = ref.xlabelfont[], color = ref.xlabelcolor[],
+        padding = (0, 0, 0, ref.xlabelpadding[]), valign = :top)
+    fig
 end
 
 # Thinner lines for print than in the stimuli (you, 4 Dec 2026: "lines are too thick"):

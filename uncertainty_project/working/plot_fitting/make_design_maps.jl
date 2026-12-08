@@ -110,9 +110,10 @@ function dm_canvas(signal, se, labels)
     for ax in filter(is_topo_axis, fig.content)
         println("minimal: ", dm_minimal!(ax; keep_scatter = ax in marker_axes))
     end
-    # (f)'s "Selected frames" label sits just below the cards and would show in the crop.
+    # (f)'s "Selected frames" label sits just below the cards and would show in the crop;
+    # (e)'s "Mean" label sits between the lower heads, inside the (e) crop.
     for c in fig.content
-        c isa Label && c.text[] == F1_HOP_LABEL && (c.visible = false)
+        c isa Label && c.text[] in (F1_HOP_LABEL, F1_CI_MEAN_LABEL) && (c.visible = false)
     end
     cells = [(1, 1), (1, 2), (1, 3), (2, 1), (2, 2)]
     cell_gl(r, c) = only(filter(x -> x isa GridLayout, contents(fig.layout[r, c])))
