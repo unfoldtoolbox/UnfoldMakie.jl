@@ -76,8 +76,13 @@ function normalize_bivariate(U::AbstractArray{<:Real},
         U01, uinfo = minmax_norm(U, uref; bounds=fixed_u)
         V01, vinfo = minmax_norm(V, vref; bounds=fixed_v)
     elseif method === :robust_minmax
-        U01, uinfo = quantile_norm(U, uref; qrange=qrange)
-        V01, vinfo = quantile_norm(V, vref; qrange=qrange)
+        # Fixed bounds win over the quantile range (9 Dec 2026): the bivariate plots pass
+        # the symmetric voltage range of their legend, so colours and legend labels agree
+        # and 0 uV sits in the middle of the voltage axis.
+        U01, uinfo = fixed_u === nothing ? quantile_norm(U, uref; qrange=qrange) :
+                                           minmax_norm(U, uref; bounds=fixed_u)
+        V01, vinfo = fixed_v === nothing ? quantile_norm(V, vref; qrange=qrange) :
+                                           minmax_norm(V, vref; bounds=fixed_v)
     else
         @warn "Unknown norm_method=$(method); falling back to :minmax"
         U01, uinfo = minmax_norm(U, uref; bounds=fixed_u)

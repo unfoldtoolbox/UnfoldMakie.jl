@@ -318,12 +318,16 @@ function plot_bivariate_corner!(
     norm_method = :robust_minmax
     norm_qrange = (0.005, 0.995)
     norm_flip_v = false
-    
+    # Voltage range of the colours = range of the legend labels (symmetric for diverging
+    # data, as in the scalar maps), 9 Dec 2026. Before, the colours used the 0.5-99.5%
+    # range of the voltages, so the colour columns were shifted against their labels.
+    voltage_lims = Float32.(UnfoldMakie._topo_range_from_values(
+        vec_estimate;
+        colorrange_mode = colorrange_mode,
+    ))
+
     xticks = collect(range(
-        UnfoldMakie._topo_range_from_values(
-            vec_estimate;
-            colorrange_mode = colorrange_mode,
-        )...;
+        voltage_lims...;
         length = n_cols,
     ))
     uncert_tick_range in (:extrema, :quantile) ||
@@ -396,6 +400,7 @@ function plot_bivariate_corner!(
         colorbox     = colorbox,
         norm_method  = norm_method,
         norm_qrange  = norm_qrange,
+        norm_bounds_u = voltage_lims,
         norm_flip_v  = norm_flip_v,
         sample_mode  = :nearest,
     )
@@ -569,11 +574,14 @@ function plot_bivariate_range!(
         return Float32.(quantile(vals, qrange))
     end
 
+    # Voltage range of the colours = range of the legend labels (9 Dec 2026), as in
+    # plot_bivariate_corner!.
+    voltage_lims = Float32.(UnfoldMakie._topo_range_from_values(
+        vec_estimate;
+        colorrange_mode = colorrange_mode,
+    ))
     xticks = collect(range(
-        UnfoldMakie._topo_range_from_values(
-            vec_estimate;
-            colorrange_mode = colorrange_mode,
-        )...;
+        voltage_lims...;
         length = n_cb,
     ))
     yticks = collect(range(quantile_label_range(vec_uncert, norm_qrange)...; length=n_cb))
@@ -602,6 +610,7 @@ function plot_bivariate_range!(
         colorbox    = colorbox,
         norm_method = :robust_minmax,
         norm_qrange = norm_qrange,
+        norm_bounds_u = voltage_lims,
         norm_flip_v = false,
         sample_mode = :nearest,
         contours = (; lab_bins = (16,16,16), linestyle = :dot)
